@@ -136,6 +136,19 @@ test("redirect closes an empty target and applies state to a deferred matching t
   assert.equal(target.opened, undefined);
 });
 
+test("redirect activates the existing tab before closing the empty target", async () => {
+  const { plugin, add } = await workspace();
+  const existing = add({});
+  const target = add({}, undefined, null, 0, "empty");
+  const calls = [];
+  const setActiveLeaf = plugin.app.workspace.setActiveLeaf;
+  plugin.app.workspace.setActiveLeaf = (leaf) => { calls.push(leaf === existing ? "activate" : "other"); setActiveLeaf(leaf); };
+  target.detach = () => { calls.push("detach"); target.detached = true; };
+  await target.openFile(file);
+  assert.deepEqual(calls, ["activate", "detach"]);
+  assert.equal(plugin.activeLeaf, existing);
+});
+
 test("an explicit new empty window still opens its own copy for every scope", async () => {
   for (const scope of ["tab-group", "window", "vault"]) {
     const { plugin, add, popout } = await workspace({ scope });

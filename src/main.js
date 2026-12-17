@@ -115,8 +115,13 @@ export default class FocusExistingTabPlugin extends Plugin {
 
   async focus(target, existing, state) {
     // A fresh tab from getLeaf("tab") is still empty here; close it unseen.
-    if (target.view?.getViewType?.() === "empty") target.detach();
+    // Activate the existing tab before closing the empty one. In the other
+    // order, an existing tab right next to the empty one does not become the
+    // most recent leaf, and the file explorer, which follows openFile() with
+    // setActiveLeaf(getMostRecentLeaf()), refocuses the pinned tab instead.
+    const empty = target.view?.getViewType?.() === "empty";
     if (state?.active !== false) this.app.workspace.setActiveLeaf(existing, { focus: true });
+    if (empty) target.detach();
     // Reapply the requested state, e.g. a heading or block subpath. A tab not
     // shown since startup must load its view first.
     if (state?.eState) {
