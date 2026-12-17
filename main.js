@@ -166,8 +166,9 @@ var FocusExistingTabPlugin = class extends import_obsidian.Plugin {
   }
   async focus(target, existing, state) {
     var _a, _b, _c;
-    if (((_b = (_a = target.view) == null ? void 0 : _a.getViewType) == null ? void 0 : _b.call(_a)) === "empty") target.detach();
+    const empty = ((_b = (_a = target.view) == null ? void 0 : _a.getViewType) == null ? void 0 : _b.call(_a)) === "empty";
     if ((state == null ? void 0 : state.active) !== false) this.app.workspace.setActiveLeaf(existing, { focus: true });
+    if (empty) target.detach();
     if (state == null ? void 0 : state.eState) {
       if (existing.isDeferred) await ((_c = existing.loadIfDeferred) == null ? void 0 : _c.call(existing));
       existing.setEphemeralState(state.eState);
